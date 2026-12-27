@@ -71,7 +71,7 @@ static bool takeStep(const std::vector<uint8_t>& b,size_t& at,xseq::Step& v) {
 }
 static std::string saveState(Instance *s) {
     std::vector<uint8_t> b; b.reserve(24000);
-    const uint32_t magic=0x5153584d, version=1; put(b,magic); put(b,version);
+const uint32_t magic=0x5153584d, version=2; put(b,magic); put(b,version);
     const auto& g=s->engine.settings();
     put(b,g.root); put(b,g.scale); put(b,g.octaveRange); put(b,g.transpose);
     put(b,g.quantizeStrength); put(b,g.swing);
