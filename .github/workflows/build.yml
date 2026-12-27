@@ -1,0 +1,29 @@
+name: MPC X-SEQ ARMv7 build
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Build label
+        required: true
+        default: "1.0.0"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: open-mpc/mpc-vst-plugins/.github/workflows/vst-release.yml@main
+    permissions:
+      contents: write
+    with:
+      tools_ref: main
+      tag: mpc-xseq-v${{ inputs.version }}
+      version: ${{ inputs.version }}
+      vst_dir: MPC_XSEQ_OSC/port
+      build: MPC_XSEQ_OSC/port/build.sh
+      host_test: '"$MPC_VST/tools/test_port.sh" MPC_XSEQ_OSC/port/vst.json'
+      license: MIT
+      about: "Experimental eight-track MIDI sequencer for Akai MPC standalone."
+      dry_run: true
