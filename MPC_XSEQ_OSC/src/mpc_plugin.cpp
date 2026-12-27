@@ -303,9 +303,13 @@ static void setParam(void *p,const char *key,const char *val) {
     if(!strcmp(key,"transpose")) { s->engine.settings().transpose=static_cast<int8_t>(std::clamp(asInt(val),-24,24)); return; }
     if(!strcmp(key,"swing")) { s->engine.settings().swing=static_cast<uint8_t>(std::clamp(asInt(val,50),50,75)); return; }
     if(!strcmp(key,"run")) { if(!asBool(val)) { s->generation.fetch_add(1); s->panic.store(true); } s->runEnabled.store(asBool(val)); return; }
-    if(!strncmp(key,"step_",5)) {
+        if(!strncmp(key,"step_",5)) {
         int n=asInt(key+5)-1;
-        if(n>=0 && n<64) t.steps[n].active=asBool(val);
+        if(n>=0 && n<64) {
+            s->selectedStep=n;
+            t.steps[n].active=asBool(val);
+            s->changedCursor=0;
+        }
         return;
     }
     if(!strcmp(key,"euclid_pulses")) { s->engine.generateEuclidean(s->selected,std::clamp(asInt(val),0,(int)t.length),t.length); return; }
