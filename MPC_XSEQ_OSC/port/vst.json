@@ -1,0 +1,27 @@
+{
+  "name": "MPC X-SEQ",
+  "vendor": "OSC",
+  "uid": "OSXQ",
+  "version": 1000,
+  "so": "mpc_xseq.so",
+  "params": "params.json",
+  "defines": {
+    "HAS_SONG_POS": 1,
+    "STATE_MAX": 65536
+  },
+  "build": {
+    "root": "..",
+    "sources": [
+      "src/xseq_engine.cpp",
+      "src/mpc_plugin.cpp"
+    ],
+    "cflags": [
+      "-std=gnu++17"
+    ],
+    "libs": [
+      "-lasound"
+    ]
+  },
+  "layout": "layout.conf",
+  "art": "html"
+}
