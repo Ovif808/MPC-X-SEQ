@@ -1,0 +1,29 @@
+Layout/asset validation: PASS
+Logo: port/images/osc_logo.png (512 x 512 RGBA)
+Logo placement: all five tabs (MAIN, SEQUENCER, TURING, SCALE, PATTERNS)
+HTML art renderer: enabled
+Parameter references: PASS (step grid uses dynamic step_1..step_64 keys)
+
+Adapter syntax check: 0
+
+Adapter test build: 0
+
+Adapter tests: 0
+MPC X-SEQ adapter/state tests: PASS
+
+Core test build: 0
+
+Core tests: 0
+MPC X-SEQ OSC engine tests: PASS
+
+ALSA shim is a local test double. Real ALSA link, ARMv7 binary, generated skin preview and MPC hardware tests remain pending.
+
+Build/package script checks:
+build.sh: bash -n exit 0
+package.sh: bash -n exit 0
+
+Environment check: Docker is not installed in this runtime; no ARMv7 .so or release ZIP was produced.
+
+Final C++17 syntax check: PASS
+Adapter test: MPC X-SEQ adapter/state tests: PASS (exit 0)
+Engine test: MPC X-SEQ OSC engine tests: PASS (exit 0)
