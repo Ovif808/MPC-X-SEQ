@@ -11,24 +11,22 @@ BUILD_DIR="$SCRIPT_DIR/build"
 test -f "$VST_JSON"
 test -x "$MPC_VST/tools/build_port.sh"
 
-# Prepare the ARM compiler image with ALSA development headers.
+# Prepare ARM compiler image with ALSA development headers.
 DOCKERFILE="$(mktemp)"
 trap 'rm -f "$DOCKERFILE"' EXIT
 
 cat > "$DOCKERFILE" <<'EOF'
 FROM arm32v7/gcc:11-bullseye
 
+# Use Debian's official historical archive for Bullseye.
 RUN set -eux; \
-    for attempt in 1 2 3; do \
-        rm -rf /var/lib/apt/lists/*; \
-        apt-get clean; \
-        apt-get -o Acquire::Retries=3 update; \
-        if apt-get -o Acquire::Retries=3 install -y --no-install-recommends libasound2-dev; then \
-            break; \
-        fi; \
-        if [ "$attempt" -eq 3 ]; then exit 1; fi; \
-        sleep 2; \
-    done; \
+    printf '%s\n' \
+      'deb http://archive.debian.org/debian-security bullseye-security main' \
+      > /etc/apt/sources.list; \
+    rm -rf /etc/apt/sources.list.d/*; \
+    apt-get clean; \
+    apt-get -o Acquire::Check-Valid-Until=false update; \
+    apt-get install -y --no-install-recommends libasound2-dev; \
     rm -rf /var/lib/apt/lists/*
 EOF
 
