@@ -1,3 +1,4 @@
+
 name: MPC X-SEQ ARMv7 build
 
 on:
@@ -23,7 +24,7 @@ jobs:
       version: ${{ inputs.version }}
       vst_dir: MPC_XSEQ_OSC/port
       build: bash MPC_XSEQ_OSC/port/build.sh
-      host_test: '"$MPC_VST/tools/test_port.sh" MPC_XSEQ_OSC/port/vst.json'
+      host_test: 'sudo apt-get update && sudo apt-get install -y libasound2-dev && "$MPC_VST/tools/test_port.sh" MPC_XSEQ_OSC/port/vst.json'
       license: MIT
       about: "Experimental eight-track MIDI sequencer for Akai MPC standalone."
       dry_run: true
