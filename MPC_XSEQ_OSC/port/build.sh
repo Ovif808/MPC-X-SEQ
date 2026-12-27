@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 # MPC X-SEQ OSC - ARMv7 build script
 set -euo pipefail
@@ -18,9 +17,19 @@ trap 'rm -f "$DOCKERFILE"' EXIT
 
 cat > "$DOCKERFILE" <<'EOF'
 FROM arm32v7/gcc:11-bullseye
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libasound2-dev \
-    && rm -rf /var/lib/apt/lists/*
+
+RUN set -eux; \
+    for attempt in 1 2 3; do \
+        rm -rf /var/lib/apt/lists/*; \
+        apt-get clean; \
+        apt-get -o Acquire::Retries=3 update; \
+        if apt-get -o Acquire::Retries=3 install -y --no-install-recommends libasound2-dev; then \
+            break; \
+        fi; \
+        if [ "$attempt" -eq 3 ]; then exit 1; fi; \
+        sleep 2; \
+    done; \
+    rm -rf /var/lib/apt/lists/*
 EOF
 
 docker build \
