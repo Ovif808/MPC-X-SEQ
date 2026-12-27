@@ -76,6 +76,7 @@ const uint32_t magic=0x5153584d, version=2; put(b,magic); put(b,version);
     put(b,g.root); put(b,g.scale); put(b,g.octaveRange); put(b,g.transpose);
     put(b,g.quantizeStrength); put(b,g.swing);
     uint8_t sl=g.scaleLock?1:0; put(b,sl);
+    uint8_t run=s->runEnabled.load()?1:0; put(b,run);
     for(int i=0;i<xseq::kTracks;i++) {
         const auto& t=s->engine.track(i);
         put(b,t.length); put(b,t.channel); put(b,t.noteOffset); put(b,t.turingLength);
@@ -105,11 +106,13 @@ static bool loadState(Instance *s,const char *hex) {
     };
     for(size_t i=0;i<n;i+=2) { int a=nib(hex[i]),d=nib(hex[i+1]); if(a<0||d<0)return false; b.push_back((a<<4)|d); }
     size_t at=0; uint32_t magic=0,version=0;
-    if(!take(b,at,magic)||!take(b,at,version)||magic!=0x5153584d||version!=1)return false;
-    auto& g=s->engine.settings(); uint8_t sl=0;
+    if(!take(b,at,magic)||!take(b,at,version)||magic!=0x5153584d||(version!=1&&version!=2))return false;
+    auto& g=s->engine.settings(); uint8_t sl=0, run=1;
     if(!take(b,at,g.root)||!take(b,at,g.scale)||!take(b,at,g.octaveRange)||!take(b,at,g.transpose)||
        !take(b,at,g.quantizeStrength)||!take(b,at,g.swing)||!take(b,at,sl)) return false;
-    g.scaleLock=sl!=0;
+    if(version>=2 && !take(b,at,run)) return false;
+g.scaleLock=sl!=0;
+s->runEnabled.store(run!=0);
     for(int i=0;i<xseq::kTracks;i++) {
         auto& t=s->engine.track(i); uint8_t te=0,fr=0,lk=0,mu=0;
         if(!take(b,at,t.length)||!take(b,at,t.channel)||!take(b,at,t.noteOffset)||!take(b,at,t.turingLength)||
